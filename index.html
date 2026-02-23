@@ -1,0 +1,1028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>A Midsummer Night's Dream — The Living Forest</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400;1,600&family=Cinzel:wght@400;600;900&family=IM+Fell+English:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --midnight: #050a0f;
+    --deep-forest: #071a12;
+    --enchanted: #0d2a1e;
+    --moss: #1a4a30;
+    --fern: #2d7a4f;
+    --moonlight: #c8e8d4;
+    --silver: #a8c4b8;
+    --gold: #d4a83a;
+    --amber: #e8c060;
+    --fairy: #7fffb8;
+    --violet: #8b3fc8;
+    --rose: #c83060;
+    --cream: #f0e8d8;
+    --ink: #1a0a00;
+  }
+
+  html, body {
+    height: 100%;
+    background: var(--midnight);
+    color: var(--cream);
+    font-family: 'Cormorant Garamond', serif;
+    overflow: hidden;
+    cursor: default;
+  }
+
+  /* Fireflies */
+  #fireflies {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  }
+  .firefly {
+    position: absolute;
+    width: 3px; height: 3px;
+    border-radius: 50%;
+    background: var(--fairy);
+    box-shadow: 0 0 8px 3px rgba(127,255,184,0.6);
+    animation: drift linear infinite;
+    opacity: 0;
+  }
+  @keyframes drift {
+    0%   { transform: translate(0,0) scale(0); opacity: 0; }
+    10%  { opacity: 1; }
+    50%  { transform: translate(var(--dx), var(--dy)) scale(1.5); opacity: 0.8; }
+    90%  { opacity: 0.4; }
+    100% { transform: translate(calc(var(--dx)*2), calc(var(--dy)*2)) scale(0); opacity: 0; }
+  }
+
+  /* Moon */
+  #moon {
+    position: fixed; top: 6vh; right: 10vw; width: 100px; height: 100px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #fff8e0, #d4c070 40%, #a08020 80%);
+    box-shadow: 0 0 40px 20px rgba(212,168,58,0.3), 0 0 100px 50px rgba(212,168,58,0.1);
+    z-index: 0;
+    animation: moonpulse 8s ease-in-out infinite;
+  }
+  @keyframes moonpulse {
+    0%,100% { box-shadow: 0 0 40px 20px rgba(212,168,58,0.3), 0 0 100px 50px rgba(212,168,58,0.1); }
+    50%      { box-shadow: 0 0 60px 30px rgba(212,168,58,0.5), 0 0 140px 70px rgba(212,168,58,0.15); }
+  }
+
+  /* Trees silhouette bg */
+  #trees {
+    position: fixed; bottom: 0; left: 0; right: 0;
+    height: 40vh;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 300'%3E%3Cpath fill='%23071a12' d='M0,300 L0,200 Q20,150 40,200 Q60,120 80,180 Q100,80 120,160 Q140,100 160,180 Q180,140 200,200 Q220,160 240,200 Q260,120 280,180 Q300,60 320,160 Q340,100 360,180 Q380,140 400,200 Q420,160 440,200 Q460,100 480,170 Q500,80 520,160 Q540,120 560,190 Q580,140 600,200 Q620,160 640,200 Q660,100 680,180 Q700,80 720,160 Q740,120 760,190 Q780,140 800,200 Q820,160 840,200 Q860,100 880,180 Q900,80 920,170 Q940,120 960,190 Q980,150 1000,200 Q1020,100 1040,180 Q1060,80 1080,160 Q1100,120 1120,190 Q1140,140 1160,200 Q1180,160 1200,200 Q1220,100 1240,180 Q1260,80 1280,160 Q1300,120 1320,190 Q1340,150 1360,200 Q1380,160 1400,200 Q1420,180 1440,200 L1440,300 Z'/%3E%3C/svg%3E") no-repeat bottom;
+    background-size: cover;
+    z-index: 1;
+  }
+
+  /* ---- SCREENS ---- */
+  .screen {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    z-index: 10;
+    padding: 2rem;
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .screen.hidden {
+    opacity: 0; pointer-events: none; transform: translateY(20px);
+  }
+
+  /* ---- TITLE SCREEN ---- */
+  #title-screen {
+    text-align: center;
+    gap: 2rem;
+  }
+  .title-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    opacity: 0;
+    animation: fadein 1.5s 0.5s forwards;
+  }
+  .title-main {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2.5rem, 7vw, 5.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    color: var(--cream);
+    text-shadow: 0 0 60px rgba(212,168,58,0.4);
+    opacity: 0;
+    animation: fadein 1.5s 0.8s forwards;
+  }
+  .title-sub {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: clamp(1rem, 2.5vw, 1.6rem);
+    color: var(--silver);
+    opacity: 0;
+    animation: fadein 1.5s 1.2s forwards;
+  }
+  .title-quote {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--moonlight);
+    max-width: 500px;
+    line-height: 1.7;
+    border-left: 2px solid var(--gold);
+    padding-left: 1.2rem;
+    opacity: 0;
+    animation: fadein 1.5s 1.6s forwards;
+  }
+  .start-btn {
+    opacity: 0;
+    animation: fadein 1.5s 2s forwards;
+  }
+
+  @keyframes fadein { to { opacity: 1; } }
+
+  /* ---- CHARACTER SELECT ---- */
+  #char-screen { gap: 2.5rem; }
+  .char-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.2rem;
+    max-width: 720px;
+    width: 100%;
+  }
+  .char-card {
+    background: linear-gradient(135deg, rgba(13,42,30,0.9), rgba(7,26,18,0.95));
+    border: 1px solid rgba(212,168,58,0.25);
+    border-radius: 4px;
+    padding: 1.5rem;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .char-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(circle at 50% 0%, rgba(212,168,58,0.08), transparent 70%);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .char-card:hover { border-color: var(--gold); transform: translateY(-3px); }
+  .char-card:hover::before { opacity: 1; }
+  .char-icon { font-size: 2.5rem; margin-bottom: 0.5rem; }
+  .char-name {
+    font-family: 'Cinzel', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--amber);
+    margin-bottom: 0.4rem;
+  }
+  .char-role {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    color: var(--silver);
+    margin-bottom: 0.6rem;
+  }
+  .char-desc {
+    font-size: 0.88rem;
+    color: var(--moonlight);
+    line-height: 1.5;
+  }
+  .char-power {
+    margin-top: 0.8rem;
+    font-size: 0.78rem;
+    color: var(--fairy);
+    font-style: italic;
+  }
+
+  /* ---- GAME SCREEN ---- */
+  #game-screen {
+    flex-direction: row;
+    align-items: stretch;
+    padding: 0;
+    gap: 0;
+  }
+
+  /* Left panel — narrative */
+  #narrative-panel {
+    flex: 1 1 55%;
+    display: flex; flex-direction: column;
+    padding: 3rem 3rem 2rem;
+    overflow: hidden;
+    position: relative;
+  }
+  .scene-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.35em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+  .scene-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.4rem, 3vw, 2.2rem);
+    font-weight: 600;
+    color: var(--cream);
+    margin-bottom: 1.2rem;
+    line-height: 1.2;
+  }
+  .scene-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.15rem;
+    line-height: 1.9;
+    color: var(--moonlight);
+    flex: 1;
+    overflow-y: auto;
+    scrollbar-width: none;
+    padding-right: 0.5rem;
+  }
+  .scene-text::-webkit-scrollbar { display: none; }
+  .scene-quote {
+    display: block;
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1rem;
+    color: var(--amber);
+    border-left: 2px solid var(--gold);
+    padding: 0.8rem 1rem;
+    margin: 1.2rem 0;
+    background: rgba(212,168,58,0.05);
+  }
+  .speaker {
+    font-family: 'Cinzel', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--gold);
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  /* Right panel — choices */
+  #choice-panel {
+    flex: 0 0 380px;
+    background: rgba(5,10,15,0.7);
+    border-left: 1px solid rgba(212,168,58,0.15);
+    display: flex; flex-direction: column;
+    padding: 2.5rem 2rem;
+    gap: 1rem;
+    backdrop-filter: blur(12px);
+  }
+  .choice-header {
+    font-family: 'Cinzel', serif;
+    font-size: 0.65rem;
+    letter-spacing: 0.4em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .choice-btn {
+    background: transparent;
+    border: 1px solid rgba(200,232,212,0.2);
+    border-radius: 3px;
+    padding: 1.1rem 1.3rem;
+    color: var(--moonlight);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    line-height: 1.5;
+    cursor: pointer;
+    text-align: left;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .choice-btn::after {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--gold);
+    transform: scaleY(0); transition: transform 0.25s ease;
+  }
+  .choice-btn:hover {
+    background: rgba(212,168,58,0.06);
+    border-color: rgba(212,168,58,0.5);
+    color: var(--cream);
+    transform: translateX(4px);
+  }
+  .choice-btn:hover::after { transform: scaleY(1); }
+  .choice-btn.locked {
+    opacity: 0.35; cursor: not-allowed;
+    border-style: dashed;
+  }
+  .choice-label {
+    font-family: 'Cinzel', serif;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    color: var(--fairy);
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+  .choice-cost {
+    font-size: 0.75rem;
+    color: var(--violet);
+    font-style: italic;
+  }
+
+  /* Stats bar */
+  #stats-bar {
+    display: flex; gap: 1.5rem;
+    padding: 1rem 2rem;
+    background: rgba(5,10,15,0.5);
+    border-top: 1px solid rgba(212,168,58,0.1);
+    flex-wrap: wrap;
+  }
+  .stat {
+    display: flex; align-items: center; gap: 0.5rem;
+    font-size: 0.8rem;
+    color: var(--silver);
+  }
+  .stat-name { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.1em; color: var(--gold); }
+  .stat-bar-wrap { width: 70px; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+  .stat-bar { height: 100%; border-radius: 3px; transition: width 0.5s ease; }
+  .stat-bar.love { background: var(--rose); }
+  .stat-bar.magic { background: var(--violet); }
+  .stat-bar.chaos { background: var(--amber); }
+  .stat-bar.wisdom { background: var(--fairy); }
+
+  /* Character tag */
+  #char-tag {
+    position: fixed; top: 1.5rem; left: 2rem; z-index: 20;
+    display: flex; align-items: center; gap: 0.7rem;
+    background: rgba(5,10,15,0.8);
+    border: 1px solid rgba(212,168,58,0.3);
+    border-radius: 2px;
+    padding: 0.5rem 1rem;
+    font-size: 0.85rem;
+    color: var(--amber);
+    font-family: 'Cinzel', serif;
+    letter-spacing: 0.1em;
+    backdrop-filter: blur(8px);
+  }
+
+  /* Overlay effects */
+  .overlay-magic {
+    position: fixed; inset: 0; z-index: 50;
+    background: radial-gradient(ellipse at center, rgba(127,255,184,0.15), transparent 70%);
+    pointer-events: none;
+    opacity: 0;
+    animation: magicflash 2s ease forwards;
+  }
+  @keyframes magicflash {
+    0%   { opacity: 0; }
+    30%  { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  .overlay-love {
+    background: radial-gradient(ellipse at center, rgba(200,48,96,0.2), transparent 70%);
+  }
+
+  /* Dialogue box */
+  #dialogue-box {
+    position: fixed; bottom: 2rem; left: 50%; transform: translateX(-50%);
+    width: min(600px, 90vw);
+    background: rgba(7,26,18,0.95);
+    border: 1px solid var(--gold);
+    border-radius: 4px;
+    padding: 1.5rem;
+    z-index: 30;
+    display: none;
+    backdrop-filter: blur(16px);
+  }
+  #dialogue-box.visible { display: block; animation: slidein 0.4s ease; }
+  @keyframes slidein { from { transform: translateX(-50%) translateY(20px); opacity: 0; } }
+  .dialogue-speaker {
+    font-family: 'Cinzel', serif;
+    font-size: 0.75rem;
+    letter-spacing: 0.25em;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .dialogue-text {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--cream);
+    line-height: 1.6;
+  }
+  #dialogue-close {
+    position: absolute; top: 0.8rem; right: 1rem;
+    background: none; border: none; color: var(--silver);
+    font-size: 1.2rem; cursor: pointer;
+  }
+
+  /* Fate meter */
+  #fate-meter {
+    position: fixed; top: 1.5rem; right: 12vw;
+    z-index: 20;
+    display: none;
+    flex-direction: column; align-items: center; gap: 0.3rem;
+  }
+  .fate-label { font-family: 'Cinzel', serif; font-size: 0.6rem; letter-spacing: 0.2em; color: var(--gold); }
+  .fate-icons { font-size: 1.3rem; letter-spacing: 0.2rem; }
+
+  /* Ending screen */
+  #ending-screen {
+    text-align: center; gap: 1.5rem; max-width: 700px; margin: auto;
+  }
+  .ending-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.8rem, 5vw, 3.5rem);
+    font-weight: 900;
+    color: var(--amber);
+    margin-bottom: 0.5rem;
+  }
+  .ending-desc {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    font-size: 1.2rem;
+    color: var(--moonlight);
+    line-height: 1.8;
+  }
+  .ending-verse {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.05rem;
+    color: var(--silver);
+    line-height: 1.9;
+    border-top: 1px solid rgba(212,168,58,0.3);
+    padding-top: 1.2rem;
+  }
+
+  /* Generic button */
+  .btn {
+    font-family: 'Cinzel', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.2em;
+    padding: 0.9rem 2.5rem;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-transform: uppercase;
+  }
+  .btn:hover { background: var(--gold); color: var(--ink); }
+  .btn.secondary { border-color: var(--silver); color: var(--silver); }
+  .btn.secondary:hover { background: var(--silver); color: var(--ink); }
+
+  /* Section heading shared */
+  .screen-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(1.4rem, 3vw, 2rem);
+    font-weight: 600;
+    color: var(--cream);
+    text-align: center;
+  }
+  .screen-sub {
+    font-family: 'IM Fell English', serif;
+    font-style: italic;
+    color: var(--silver);
+    text-align: center;
+    font-size: 1rem;
+  }
+
+  /* Journal panel */
+  #journal-btn {
+    position: fixed; bottom: 2rem; right: 2rem; z-index: 20;
+    display: none;
+  }
+  #journal-panel {
+    position: fixed; right: 0; top: 0; bottom: 0;
+    width: min(380px, 90vw);
+    background: rgba(5,10,15,0.97);
+    border-left: 1px solid rgba(212,168,58,0.3);
+    z-index: 40;
+    padding: 2rem;
+    transform: translateX(100%);
+    transition: transform 0.4s ease;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: rgba(212,168,58,0.3) transparent;
+  }
+  #journal-panel.open { transform: translateX(0); }
+  .journal-title {
+    font-family: 'Cinzel', serif;
+    color: var(--gold);
+    font-size: 1rem;
+    letter-spacing: 0.2em;
+    margin-bottom: 1.5rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(212,168,58,0.3);
+  }
+  .journal-entry {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem;
+    color: var(--moonlight);
+    line-height: 1.6;
+    margin-bottom: 1rem;
+    padding-left: 0.8rem;
+    border-left: 2px solid rgba(127,255,184,0.3);
+  }
+
+  /* Responsive */
+  @media (max-width: 768px) {
+    #game-screen { flex-direction: column; }
+    #choice-panel { flex: none; border-left: none; border-top: 1px solid rgba(212,168,58,0.15); }
+    .char-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Ambient -->
+<div id="fireflies"></div>
+<div id="moon"></div>
+<div id="trees"></div>
+
+<!-- ========== TITLE SCREEN ========== -->
+<div class="screen" id="title-screen">
+  <div class="title-label">William Shakespeare's</div>
+  <div class="title-main">A Midsummer<br>Night's Dream</div>
+  <div class="title-sub">— The Living Forest —</div>
+  <div class="title-quote">
+    "The course of true love never did run smooth."<br>
+    <em style="color:var(--silver);font-size:0.85em;">— But tonight, you decide its path.</em>
+  </div>
+  <div class="start-btn">
+    <button class="btn" onclick="showScreen('char-screen')">Enter the Dream</button>
+  </div>
+</div>
+
+<!-- ========== CHARACTER SELECT ========== -->
+<div class="screen hidden" id="char-screen">
+  <div class="screen-title">Who art thou, wanderer?</div>
+  <div class="screen-sub">Choose your role in this enchanted night</div>
+  <div class="char-grid">
+    <div class="char-card" onclick="selectChar('hermia')">
+      <div class="char-icon">🌹</div>
+      <div class="char-name">Hermia</div>
+      <div class="char-role">The Defiant Lover</div>
+      <div class="char-desc">Brave and fierce, you refuse your father's command to marry Demetrius. Your heart belongs to Lysander — and you'll defy all Athens to keep it.</div>
+      <div class="char-power">✦ Power: Persuasion & Courage</div>
+    </div>
+    <div class="char-card" onclick="selectChar('lysander')">
+      <div class="char-icon">🗡️</div>
+      <div class="char-name">Lysander</div>
+      <div class="char-role">The Devoted Poet</div>
+      <div class="char-desc">You love Hermia truly and deeply. Armed with wit and verse, you plan an elopement through the enchanted wood — if only the fairies would leave you alone.</div>
+      <div class="char-power">✦ Power: Eloquence & Resourcefulness</div>
+    </div>
+    <div class="char-card" onclick="selectChar('puck')">
+      <div class="char-icon">🍄</div>
+      <div class="char-name">Puck</div>
+      <div class="char-role">The Mischievous Sprite</div>
+      <div class="char-desc">You serve Oberon, King of Fairies — but chaos is your true master. You hold the love-potion and the power to reshape every fate in the forest tonight.</div>
+      <div class="char-power">✦ Power: Magic & Mischief</div>
+    </div>
+    <div class="char-card" onclick="selectChar('helena')">
+      <div class="char-icon">🌙</div>
+      <div class="char-name">Helena</div>
+      <div class="char-role">The Hopeless Romantic</div>
+      <div class="char-desc">Demetrius loves Hermia, not you — yet. You've followed them all into the forest, hoping to win his heart. The night holds strange magic. Use it.</div>
+      <div class="char-power">✦ Power: Persistence & Cunning</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== GAME SCREEN ========== -->
+<div class="screen hidden" id="game-screen">
+  <div id="narrative-panel">
+    <div class="scene-label" id="scene-label">Act I · Scene I</div>
+    <div class="scene-title" id="scene-title">Loading...</div>
+    <div class="scene-text" id="scene-text"></div>
+  </div>
+  <div id="choice-panel">
+    <div class="choice-header">What dost thou do?</div>
+    <div id="choices-container"></div>
+    <div id="stats-bar" style="margin-top:auto;flex-direction:column;gap:0.6rem;padding:0;background:none;border-top:1px solid rgba(212,168,58,0.15);padding-top:1rem;">
+      <div class="choice-header" style="margin-bottom:0.2rem;">Thy State of Being</div>
+      <div class="stat">
+        <span class="stat-name">Love</span>
+        <div class="stat-bar-wrap"><div class="stat-bar love" id="bar-love" style="width:50%"></div></div>
+        <span id="val-love">50</span>
+      </div>
+      <div class="stat">
+        <span class="stat-name">Magic</span>
+        <div class="stat-bar-wrap"><div class="stat-bar magic" id="bar-magic" style="width:20%"></div></div>
+        <span id="val-magic">20</span>
+      </div>
+      <div class="stat">
+        <span class="stat-name">Chaos</span>
+        <div class="stat-bar-wrap"><div class="stat-bar chaos" id="bar-chaos" style="width:10%"></div></div>
+        <span id="val-chaos">10</span>
+      </div>
+      <div class="stat">
+        <span class="stat-name">Wisdom</span>
+        <div class="stat-bar-wrap"><div class="stat-bar wisdom" id="bar-wisdom" style="width:40%"></div></div>
+        <span id="val-wisdom">40</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ENDING SCREEN ========== -->
+<div class="screen hidden" id="ending-screen">
+  <div class="title-label" id="ending-label">Epilogue</div>
+  <div class="ending-title" id="ending-title"></div>
+  <div class="ending-desc" id="ending-desc"></div>
+  <div class="ending-verse" id="ending-verse"></div>
+  <div style="display:flex;gap:1rem;margin-top:1rem;">
+    <button class="btn" onclick="restart()">Dream Again</button>
+    <button class="btn secondary" onclick="showJournal()">Read Thy Journal</button>
+  </div>
+</div>
+
+<!-- Character tag (in-game) -->
+<div id="char-tag" style="display:none;">
+  <span id="char-icon-tag">🌹</span>
+  <span id="char-name-tag">Hermia</span>
+</div>
+
+<!-- Fate meter -->
+<div id="fate-meter" style="display:flex;">
+  <div class="fate-label">Fate</div>
+  <div class="fate-icons" id="fate-icons">✦✦✦✦✦</div>
+</div>
+
+<!-- Dialogue box -->
+<div id="dialogue-box">
+  <button id="dialogue-close" onclick="closeDialogue()">✕</button>
+  <div class="dialogue-speaker" id="dialogue-speaker"></div>
+  <div class="dialogue-text" id="dialogue-text"></div>
+</div>
+
+<!-- Journal -->
+<button class="btn secondary" id="journal-btn" onclick="toggleJournal()" style="font-size:0.7rem;padding:0.6rem 1.2rem;">📜 Journal</button>
+<div id="journal-panel">
+  <div style="display:flex;justify-content:space-between;align-items:center;">
+    <div class="journal-title">✦ Thy Chronicle ✦</div>
+    <button onclick="toggleJournal()" style="background:none;border:none;color:var(--silver);font-size:1.2rem;cursor:pointer;">✕</button>
+  </div>
+  <div id="journal-entries"></div>
+</div>
+
+<script>
+// ==================== STATE ====================
+const state = {
+  character: null,
+  scene: 'opening',
+  stats: { love: 50, magic: 20, chaos: 10, wisdom: 40 },
+  journal: [],
+  fate: 5,
+  flags: {}
+};
+
+const characters = {
+  hermia:   { name: 'Hermia',   icon: '🌹', color: '#c83060' },
+  lysander: { name: 'Lysander', icon: '🗡️', color: '#3a7ab4' },
+  puck:     { name: 'Puck',     icon: '🍄', color: '#7fffb8' },
+  helena:   { name: 'Helena',   icon: '🌙', color: '#a878d4' }
+};
+
+// ==================== SCENE DATA ====================
+const scenes = {
+  opening: {
+    label: 'Act I · The Wood of Athens',
+    title: 'The Enchanted Forest Awaits',
+    hermia: {
+      text: `The torchlight of Athens fades behind you. Before you stretches the dark wood — ancient, breathing, alive with something older than the city walls.\n\nLysander takes your hand. "Through this forest lies our escape," he whispers. His voice is steady, but his eyes betray a flicker of doubt at the rustling shadows.\n\nYour father's voice rings in your memory: <span class="scene-quote"><span class="speaker">EGEUS</span>"Either prepare to die the death, or to abjure forever the society of men."</span>\n\nThe trees lean inward. Somewhere, deep within, something ancient watches.`,
+      choices: [
+        { text: 'Run deeper into the forest — love conquers fear', next: 'forest_deep', statChange: {love:10, chaos:5} },
+        { text: 'Pause and listen to the forest sounds first', next: 'forest_listen', statChange: {wisdom:10} },
+        { text: 'Leave a trail of flower petals — just in case', next: 'forest_trail', statChange: {wisdom:5, love:5} },
+        { text: 'Confess your fear to Lysander', next: 'forest_confess', statChange: {love:15, chaos:-5} }
+      ]
+    },
+    lysander: {
+      text: `The moon hangs low and golden, painting the forest in silver and shadow. Hermia's hand is warm in yours.\n\n"Fear not," you tell her, though your own heart races. This enchanted wood holds old stories — none of them entirely safe.\n\nAhead, a fork in the path. The left winds toward a sound of water; the right toward faint, unearthly music — high and strange and beautiful.\n\n<span class="scene-quote"><span class="speaker">LYSANDER</span>"One turf shall serve as pillow for us both; One heart, one bed, two bosoms, and one troth."</span>`,
+      choices: [
+        { text: 'Follow the music — it could be shelter', next: 'forest_music', statChange: {magic:10, chaos:5} },
+        { text: 'Take the path toward water — practical and safe', next: 'forest_water', statChange: {wisdom:10} },
+        { text: 'Compose a verse to calm Hermia\'s nerves', next: 'forest_verse', statChange: {love:15} },
+        { text: 'Climb a tree to scout the path ahead', next: 'forest_scout', statChange: {wisdom:5, chaos:5} }
+      ]
+    },
+    puck: {
+      text: `Ha! The mortals tumble into the forest like confused pigeons. How delightful. How endlessly, uselessly delightful.\n\nOberon presses the love-flower into your palm — its juice, squeezed on sleeping eyelids, makes the dreamer madly love the first creature they see upon waking.\n\n<span class="scene-quote"><span class="speaker">OBERON</span>"I know a bank where the wild thyme blows... there sleeps Titania sometime of the night."</span>\n\nYou have your orders. But orders, you think, are merely suggestions — when one is quick enough.`,
+      choices: [
+        { text: 'Follow Oberon\'s orders faithfully — anoint Titania', next: 'puck_titania', statChange: {magic:10, chaos:5} },
+        { text: 'Find the mortal lovers first — mischief awaits', next: 'puck_lovers', statChange: {chaos:20} },
+        { text: 'Test the flower on yourself — just a tiny drop', next: 'puck_self', statChange: {magic:5, chaos:15} },
+        { text: 'Observe from the trees before acting', next: 'puck_observe', statChange: {wisdom:15} }
+      ]
+    },
+    helena: {
+      text: `You should not have come. And yet — here you are, following the faint prints of Hermia's shoes into the moonlit wood.\n\nDemetrius doesn't know you've followed him. When he finds out, he'll likely curse you. Again.\n\n<span class="scene-quote"><span class="speaker">HELENA</span>"I am your spaniel; and, Demetrius, the more you beat me, I will fawn on you."</span>\n\nHumiliation is old and familiar. But tonight, the forest shimmers with something strange. Perhaps tonight, things change.`,
+      choices: [
+        { text: 'Announce yourself to Demetrius boldly', next: 'helena_bold', statChange: {love:5, chaos:10} },
+        { text: 'Follow silently and wait for your moment', next: 'helena_shadow', statChange: {wisdom:10} },
+        { text: 'Seek out the fairy lights you glimpsed between the trees', next: 'helena_fairy', statChange: {magic:15} },
+        { text: 'Sit beneath a tree and write your feelings in the dirt', next: 'helena_reflect', statChange: {wisdom:15, love:-5} }
+      ]
+    }
+  },
+
+  forest_deep: {
+    label: 'Act I · The Heart of the Wood',
+    title: 'The Breath of Ancient Things',
+    all: {
+      text: `You plunge forward, branches whispering against your clothes. The moonlight splinters through leaves above like a broken mirror.\n\nThen — stillness. A clearing opens before you, impossibly beautiful: banks of wild thyme, oxlips, and nodding violets. At the center, half-hidden by moonflowers, something sleeps.\n\nA figure — too luminous to be human. Her breath moves the petals around her in slow spiral patterns.\n\n<span class="scene-quote"><span class="speaker">OBERON (voice from the air)</span>"What thou seest when thou dost wake, Do it for thy true-love take."</span>\n\nYou realize with a start: you hold, in your pocket, the love-flower. It must have been placed there by invisible hands.`,
+      choices: [
+        { text: 'Use the flower on the sleeping figure', next: 'flower_used', statChange: {magic:15, chaos:10}, label:'MAGICAL ACTION' },
+        { text: 'Leave the flower untouched — this feels wrong', next: 'flower_refused', statChange: {wisdom:15} },
+        { text: 'Wake the figure gently and speak to them', next: 'figure_wake', statChange: {love:10, chaos:5} },
+        { text: 'Take the flower deep into the forest and bury it', next: 'flower_buried', statChange: {wisdom:20, chaos:-10}, label:'BOLD CHOICE' }
+      ]
+    }
+  },
+
+  forest_listen: {
+    label: 'Act I · The Listening Place',
+    title: 'What the Forest Speaks',
+    all: {
+      text: `You stop. You breathe. You listen.\n\nAt first: only the wind. Then, beneath the wind — laughter, bright as bells and sharp as frost. Then, lower, a voice like roots moving: deep, slow, purposeful.\n\nThe forest is alive with politics tonight. Fairies are at war. Their quarrel bleeds into the mortal world, bending weather and seasons like green wood.\n\n<span class="scene-quote"><span class="speaker">TITANIA</span>"These are the forgeries of jealousy... and this same progeny of evil comes from our debate, from our dissension."</span>\n\nYou understand something few mortals ever know: tonight, every choice echoes farther than you can see.`,
+      choices: [
+        { text: 'Use this knowledge to navigate safely', next: 'forest_deep', statChange: {wisdom:10} },
+        { text: 'Call out to the fairy voices — make contact', next: 'fairy_contact', statChange: {magic:15, chaos:10} },
+        { text: 'Record what you hear — this is important', next: 'forest_deep', statChange: {wisdom:15}, label:'SCHOLARLY' },
+        { text: 'Back away quietly — fairy business is dangerous', next: 'forest_confess', statChange: {wisdom:5} }
+      ]
+    }
+  },
+
+  forest_music: {
+    label: 'Act I · The Music Between Trees',
+    title: 'The Fairy Court Convenes',
+    all: {
+      text: `The music grows as you follow it — not louder exactly, but more present, as though it wraps itself around you.\n\nYou stumble into a scene no mortal should witness: the Fairy Queen Titania, awake and furious, stands before Oberon, King of Fairies. Between them, a stolen changeling child.\n\nTheir argument crackles like lightning. Neither has noticed you yet.\n\n<span class="scene-quote"><span class="speaker">OBERON</span>"Ill met by moonlight, proud Titania."</span>\n<span class="scene-quote"><span class="speaker">TITANIA</span>"What, jealous Oberon! Fairies, skip hence: I have forsworn his bed and company."</span>\n\nYou have witnessed the source of all tonight's chaos. The question is: what do you do with it?`,
+      choices: [
+        { text: 'Step forward and offer to mediate their quarrel', next: 'mediate_fairies', statChange: {wisdom:10, chaos:10}, label:'DARING' },
+        { text: 'Steal the changeling child while they argue', next: 'steal_changeling', statChange: {chaos:20, magic:5} },
+        { text: 'Slip away unseen — this is above you', next: 'forest_deep', statChange: {wisdom:10} },
+        { text: 'Ask Titania directly for her protection', next: 'titania_ally', statChange: {love:10, magic:10}, label:'ALLIANCE' }
+      ]
+    }
+  },
+
+  puck_lovers: {
+    label: 'Act II · The Mortal Tangle',
+    title: 'Four Lovers, One Potion, Infinite Disaster',
+    all: {
+      text: `You find them easily — mortals are so beautifully loud. Two men who both love the same woman who does not love either of them correctly.\n\nLysander sleeps beneath an oak. Hermia curls nearby. Demetrius has run deeper into the woods. Helena weeps at the forest's edge.\n\n<span class="scene-quote"><span class="speaker">PUCK (to yourself)</span>"Lord, what fools these mortals be!"</span>\n\nOberon said: anoint the Athenian man. But there are two Athenian men. And the flower is powerful enough for both — or neither — or something else entirely.\n\nMischief has never felt so full of possibility.`,
+      choices: [
+        { text: 'Anoint Lysander — the obvious choice (and obviously wrong)', next: 'anoint_lysander', statChange: {chaos:20, magic:10}, label:'MISTAKE' },
+        { text: 'Anoint Demetrius instead — Oberon\'s actual wish', next: 'anoint_demetrius', statChange: {magic:15, wisdom:5}, label:'CORRECT' },
+        { text: 'Anoint BOTH men — and see what happens', next: 'anoint_both', statChange: {chaos:30, magic:15}, label:'CHAOTIC' },
+        { text: 'Anoint neither — instead, speak to Helena directly', next: 'speak_helena', statChange: {wisdom:15, chaos:-5}, label:'BREAK THE RULES' }
+      ]
+    }
+  },
+
+  anoint_both: {
+    label: 'Act II · Maximum Chaos',
+    title: 'The Forest Falls to Madness',
+    all: {
+      text: `You could not resist. Both men. Both flower-touched.\n\nThe results are immediate and spectacular. Lysander wakes, sees Helena, and bursts into verse that would embarrass a sea anemone. Demetrius wakes moments later, and also falls at Helena's feet.\n\nHelena — who has spent her entire life being unloved — looks at the two men and concludes, sensibly, that this is a cruel joke.\n\n<span class="scene-quote"><span class="speaker">HELENA</span>"O spite! O hell! I see you all are bent to set against me for your merriment."</span>\n\nHermia arrives. Sees Lysander at Helena's feet. The screaming begins.`,
+      choices: [
+        { text: 'Let the chaos run its course — it\'ll sort itself out', next: 'ending_chaos', statChange: {chaos:10} },
+        { text: 'Rush to find the antidote flower', next: 'seek_antidote', statChange: {wisdom:15, magic:10} },
+        { text: 'Intervene physically — separate them', next: 'mediate_lovers', statChange: {love:10, chaos:5} },
+        { text: 'Report to Oberon and confess the mistake', next: 'confess_oberon', statChange: {wisdom:15, chaos:-10}, label:'HONORABLE' }
+      ]
+    }
+  },
+
+  mediate_lovers: {
+    label: 'Act III · The Reckoning',
+    title: 'Words That Cut Like Fairy Steel',
+    all: {
+      text: `You step between them. Four young people, raw with emotion and magic-confusion, all turn to you.\n\nThey don't know why they feel what they feel. They don't know the forest itself has been rewriting their hearts.\n\n<span class="scene-quote"><span class="speaker">HERMIA</span>"Am I not Hermia? Are you not Lysander? So why am I abandoned? So why am I alone?"</span>\n\nSomething shifts in you. This is not mischief anymore. These are people — confused, frightened, in genuine pain.\n\nThe antidote flower grows near the stream. You know where it is. You could end this.`,
+      choices: [
+        { text: 'Fetch the antidote and restore true love', next: 'ending_restored', statChange: {love:20, wisdom:15}, label:'RESOLUTION' },
+        { text: 'Make each person speak their deepest truth first', next: 'ending_truth', statChange: {wisdom:20, love:10}, label:'WISDOM' },
+        { text: 'Let them sleep — wake them at dawn with fresh eyes', next: 'ending_dream', statChange: {magic:15, love:10}, label:'GENTLE' },
+        { text: 'Leave. Let them find their own way.', next: 'ending_wild', statChange: {chaos:10, wisdom:5} }
+      ]
+    }
+  },
+
+  titania_ally: {
+    label: 'Act II · The Queen\'s Favour',
+    title: 'A Deal with the Queen of Fairies',
+    all: {
+      text: `Titania turns. Her eyes find you immediately — mortals imagine fairies don't notice them; fairies always notice.\n\n"A mortal," she says, and it is not quite a question. "Walking in my forest. At this hour."\n\nHer attendants — Peaseblossom, Cobweb, Moth, Mustardseed — appear from the air.\n\n<span class="scene-quote"><span class="speaker">TITANIA</span>"Out of this wood do not desire to go: thou shalt remain here, whether thou wilt or no."</span>\n\nShe could trap you here. Or — she could be persuaded to help. But Titania does nothing without exchange.`,
+      choices: [
+        { text: 'Offer a secret from the mortal world as payment', next: 'titania_secret', statChange: {magic:15, wisdom:10}, label:'BARGAIN' },
+        { text: 'Challenge her to a battle of riddles', next: 'titania_riddle', statChange: {wisdom:15, chaos:10} },
+        { text: 'Tell her of Oberon\'s plan — warn her', next: 'titania_warn', statChange: {wisdom:20, chaos:5}, label:'ALLIANCE' },
+        { text: 'Simply bow and ask for safe passage', next: 'forest_deep', statChange: {love:5, wisdom:5} }
+      ]
+    }
+  },
+
+  // ENDINGS
+  ending_restored: {
+    label: 'Epilogue',
+    title: 'True Love Restored',
+    ending: true,
+    desc: `Dawn breaks over the forest. By some miracle of dawn light and antidote, the four lovers find each other properly at last — Lysander to Hermia, Demetrius (truly, freely) to Helena.\n\nEven Oberon and Titania reconcile. The changeling child is released. The forest breathes easier.\n\nDuke Theseus, arriving for the hunt, discovers them and overrules Egeus. The lovers will marry as their hearts command.`,
+    verse: `"The man shall have his mare again, and all shall be well."\n— Puck, Act III, Scene II`,
+    title2: '✦ The Harmonious Ending ✦'
+  },
+  ending_chaos: {
+    label: 'Epilogue',
+    title: 'Beautiful, Glorious Chaos',
+    ending: true,
+    desc: `The night explodes into magnificent disorder. Every mortal in the forest falls in love with the wrong person at least twice. Bottom acquires an ass's head and is adored by the Fairy Queen. A mechanical's play rehearsal is destroyed and accidentally becomes brilliant.\n\nBy morning, no one remembers exactly what happened. But something has shifted — as if the chaos itself burned through old certainties and left everyone secretly freer.`,
+    verse: `"I have had a most rare vision. I have had a dream, past the wit of man to say what dream it was."\n— Bottom, Act IV`,
+    title2: '✦ The Chaotic Ending ✦'
+  },
+  ending_dream: {
+    label: 'Epilogue',
+    title: 'The Dream Within the Dream',
+    ending: true,
+    desc: `You let the forest have them. They sleep — all four, scattered like fallen petals across the moss — and while they sleep, the forest works its gentler magic.\n\nDreams flow between them like water. Each sees themselves through another's eyes. Hermia understands Helena's longing. Helena sees Hermia's fear. Lysander learns tenderness. Demetrius — for just a moment — feels something true.\n\nDawn wakes them changed. Not fixed. Changed.`,
+    verse: `"Methought I was — there is no man can tell what. Methought I was, and methought I had... but man is but a patched fool if he will offer to say what methought I had."\n— Bottom`,
+    title2: '✦ The Dream Ending ✦'
+  },
+  ending_truth: {
+    label: 'Epilogue',
+    title: 'The Truth Beneath',
+    ending: true,
+    desc: `You insist they speak before you help them. And something extraordinary happens: they do.\n\nHermia confesses she has always feared being ordinary. Lysander admits he's afraid of loving something he could lose. Helena says she has never truly believed she was worthy of being loved. Demetrius — surprisingly — says he agrees.\n\nThe magic retreats. Not because it was broken — because it wasn't needed anymore.`,
+    verse: `"The eye of man hath not heard, the ear of man hath not seen, man's hand is not able to taste, his tongue to conceive, nor his heart to report what my dream was."\n— Bottom`,
+    title2: '✦ The Honest Ending ✦'
+  },
+  ending_wild: {
+    label: 'Epilogue',
+    title: 'Let the Wild Things Sort Themselves',
+    ending: true,
+    desc: `You walk away.\n\nIt's the bravest thing you've ever done — trusting people to find their own path. By morning, they do. Stumbling, confused, but their own.\n\nThe forest, satisfied, releases them at dawn. They find each other on the road back to Athens, each slightly better for having been temporarily ruined.`,
+    verse: `"If we shadows have offended, think but this and all is mended — that you have but slumb'red here, while these visions did appear."\n— Puck`,
+    title2: '✦ The Free Ending ✦'
+  }
+};
+
+// Fallback for scenes that don't have character-specific text
+function getSceneData(sceneId) {
+  const scene = scenes[sceneId];
+  if (!scene) return null;
+  if (scene.all) return scene.all;
+  if (scene[state.character]) return scene[state.character];
+  // fallback: use any character's data
+  for (const char of ['hermia','lysander','puck','helena']) {
+    if (scene[char]) return scene[char];
+  }
+  return null;
+}
+
+// ==================== UI FUNCTIONS ====================
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+}
+
+function selectChar(charId) {
+  state.character = charId;
+  const char = characters[charId];
+  document.getElementById('char-icon-tag').textContent = char.icon;
+  document.getElementById('char-name-tag').textContent = char.name;
+  document.getElementById('char-tag').style.display = 'flex';
+  document.getElementById('journal-btn').style.display = 'block';
+  document.getElementById('fate-meter').style.display = 'flex';
+  showScreen('game-screen');
+  loadScene('opening');
+}
+
+function loadScene(sceneId) {
+  const sceneMeta = scenes[sceneId];
+  if (!sceneMeta) { loadScene('ending_restored'); return; }
+
+  if (sceneMeta.ending) {
+    showEnding(sceneId);
+    return;
+  }
+
+  state.scene = sceneId;
+  const data = getSceneData(sceneId);
+  if (!data) { showEnding('ending_restored'); return; }
+
+  document.getElementById('scene-label').textContent = sceneMeta.label || '';
+  document.getElementById('scene-title').textContent = sceneMeta.title || '';
+
+  const textEl = document.getElementById('scene-text');
+  textEl.style.opacity = 0;
+  textEl.innerHTML = data.text;
+  setTimeout(() => { textEl.style.transition = 'opacity 0.6s'; textEl.style.opacity = 1; }, 50);
+
+  // Choices
+  const container = document.getElementById('choices-container');
+  container.innerHTML = '';
+  (data.choices || []).forEach(choice => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = `${choice.label ? `<span class="choice-label">${choice.label}</span>` : ''}${choice.text}`;
+    btn.onclick = () => makeChoice(choice);
+    container.appendChild(btn);
+  });
+
+  // Add journal entry
+  addJournal(`[${sceneMeta.label}] ${sceneMeta.title}`);
+}
+
+function makeChoice(choice) {
+  // Apply stat changes
+  if (choice.statChange) {
+    for (const [stat, val] of Object.entries(choice.statChange)) {
+      state.stats[stat] = Math.max(0, Math.min(100, (state.stats[stat] || 0) + val));
+    }
+    updateStats();
+  }
+  addJournal(`Chose: "${choice.text}"`);
+
+  // Flash effect
+  const overlay = document.createElement('div');
+  overlay.className = 'overlay-magic' + (choice.text.toLowerCase().includes('love') ? ' overlay-love' : '');
+  document.body.appendChild(overlay);
+  setTimeout(() => overlay.remove(), 2000);
+
+  loadScene(choice.next || 'ending_restored');
+}
+
+function updateStats() {
+  for (const stat of ['love','magic','chaos','wisdom']) {
+    const val = state.stats[stat];
+    document.getElementById('bar-' + stat).style.width = val + '%';
+    document.getElementById('val-' + stat).textContent = val;
+  }
+  // update fate
+  state.fate = Math.ceil(state.stats.wisdom / 20);
+  document.getElementById('fate-icons').textContent = '✦'.repeat(state.fate) + '✧'.repeat(5 - state.fate);
+}
+
+function showEnding(endingId) {
+  const ending = scenes[endingId];
+  document.getElementById('ending-label').textContent = 'Epilogue · ' + (ending.label || '');
+  document.getElementById('ending-title').textContent = ending.title2 || ending.title;
+  document.getElementById('ending-desc').textContent = ending.desc || '';
+  document.getElementById('ending-verse').textContent = ending.verse || '';
+  showScreen('ending-screen');
+  addJournal('Reached ending: ' + (ending.title2 || ending.title));
+}
+
+function addJournal(entry) {
+  state.journal.push(entry);
+  const el = document.getElementById('journal-entries');
+  const div = document.createElement('div');
+  div.className = 'journal-entry';
+  div.textContent = entry;
+  el.appendChild(div);
+}
+
+function toggleJournal() {
+  document.getElementById('journal-panel').classList.toggle('open');
+}
+function showJournal() {
+  document.getElementById('journal-panel').classList.add('open');
+}
+
+function closeDialogue() {
+  document.getElementById('dialogue-box').classList.remove('visible');
+}
+
+function restart() {
+  state.character = null;
+  state.scene = 'opening';
+  state.stats = { love: 50, magic: 20, chaos: 10, wisdom: 40 };
+  state.journal = [];
+  state.fate = 5;
+  state.flags = {};
+  document.getElementById('journal-entries').innerHTML = '';
+  document.getElementById('char-tag').style.display = 'none';
+  document.getElementById('journal-btn').style.display = 'none';
+  updateStats();
+  showScreen('title-screen');
+}
+
+// ==================== FIREFLIES ====================
+function spawnFireflies() {
+  const container = document.getElementById('fireflies');
+  for (let i = 0; i < 45; i++) {
+    const f = document.createElement('div');
+    f.className = 'firefly';
+    const x = Math.random() * 100;
+    const y = Math.random() * 100;
+    const dx = (Math.random() - 0.5) * 200;
+    const dy = (Math.random() - 0.5) * 200;
+    const dur = 6 + Math.random() * 10;
+    const delay = Math.random() * 12;
+    f.style.cssText = `left:${x}%;top:${y}%;--dx:${dx}px;--dy:${dy}px;animation-duration:${dur}s;animation-delay:${delay}s;`;
+    container.appendChild(f);
+  }
+}
+
+spawnFireflies();
+updateStats();
+</script>
+</body>
+</html>
